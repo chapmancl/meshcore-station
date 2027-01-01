@@ -1,0 +1,7 @@
+user ingest
+topic read meshcore/#
+topic write radio/+/send
+
+user bridge
+topic write meshcore/#
+topic read radio/+/send

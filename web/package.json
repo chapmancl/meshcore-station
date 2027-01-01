@@ -1,0 +1,12 @@
+{
+  "name": "meshcore-station-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web page for the messages, settings, repeaters and log of MeshCore radios",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}

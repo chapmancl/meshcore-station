@@ -1,0 +1,15 @@
+# Your own settings, keys and passwords
+.env
+*.env
+bridge/config.toml
+bridge/*.toml
+!bridge/config.example.toml
+mosquitto/passwd
+docker-compose.override.yml
+# A backup made as in docs/database.md holds all your data
+station-backup*
+
+node_modules/
+__pycache__/
+.pytest_cache/
+.venv/

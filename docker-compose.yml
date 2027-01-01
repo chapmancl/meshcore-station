@@ -1,0 +1,105 @@
+# Start with the setup command in README.md: it makes .env, the broker passwords and the bridge's settings.
+name: meshcore-station
+
+services:
+  # The bundled database. Left out when COMPOSE_PROFILES in .env does not name it.
+  mongo:
+    profiles: [mongodb]
+    image: ${MONGO_IMAGE:-mongo:9.0}
+    restart: unless-stopped
+    command: ["--wiredTigerCacheSizeGB", "${MONGO_CACHE_GB:-0.5}"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-}
+      STATION_PASSWORD: ${MONGO_PASSWORD:-}
+    volumes:
+      - mongo-data:/data/db
+      - ./mongo:/docker-entrypoint-initdb.d:ro,z     # makes the API's login, on the first start only
+    healthcheck:
+      # By host name: during the first start MongoDB listens on localhost only, and is not ready yet.
+      test: ["CMD-SHELL", "$$(command -v mongosh || command -v mongo) --quiet --host $$(hostname) --eval 'db.runCommand({ping: 1}).ok'"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "${MQTT_BIND:-127.0.0.1}:${MQTT_PORT:-1883}:1883"
+    volumes:
+      - ./mosquitto:/mosquitto/config:ro,z          # z: readable by containers under SELinux
+      - mosquitto-data:/mosquitto/data
+
+  # The only service that talks to MongoDB. Ingest posts to it; the page reads from it.
+  api:
+    build: ./api
+    image: meshcore-station-api:local
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+        required: false
+    environment:
+      MONGO_URI: ${MONGO_URI:-mongodb://station:${MONGO_PASSWORD:-}@mongo:27017/meshcore?authSource=meshcore}
+      MONGO_DB: ${MONGO_DB:-meshcore}
+      RADIO_KEY: ${RADIO_KEY:?run the setup command in README.md first}
+      RADIO_PER_MINUTE: ${RADIO_PER_MINUTE:-6}
+      RADIO_PER_HOUR: ${RADIO_PER_HOUR:-60}
+    ports:
+      - "${API_BIND:-127.0.0.1}:${API_PORT:-8084}:8081"
+    networks:
+      default:
+        aliases: [meshcore-api]     # unlike "api", not the name of another project's service too
+    extra_hosts:
+      - "host.docker.internal:host-gateway"          # for a MongoDB of your own on this computer
+
+  web:
+    build: ./web
+    image: meshcore-station-web:local
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      API_URL: http://meshcore-api:8081
+      RADIO_KEY: ${RADIO_KEY:?run the setup command in README.md first}
+      REPEATER_PASSWORD: ${REPEATER_PASSWORD:-}
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8083}:8080"
+
+  ingest:
+    build: ./ingest
+    image: meshcore-station-ingest:local
+    restart: unless-stopped
+    depends_on: [mosquitto, api]
+    environment:
+      API_URL: http://meshcore-api:8081
+      RADIO_KEY: ${RADIO_KEY:?run the setup command in README.md first}
+      SENSORS_API_URL: ${SENSORS_API_URL:-}
+      SENSORS_API_KEY: ${SENSORS_API_KEY:-}
+      MQTT_PASSWORD: ${INGEST_MQTT_PASSWORD:?run the setup command in README.md first}
+    volumes:
+      - ./ingest/config.toml:/app/config.toml:ro,z
+
+  # For a radio plugged into this Linux computer: runs when COMPOSE_PROFILES in .env names "radio".
+  # On Windows, a Mac or another computer, use the start-bridge script in bridge/ instead.
+  bridge:
+    profiles: [radio]
+    build: ./bridge
+    image: meshcore-station-bridge:local
+    restart: unless-stopped
+    depends_on: [mosquitto]
+    env_file: [bridge/.env]
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+      SERIAL_PORT: /dev/ttyUSB0
+    devices:
+      - "${SERIAL_DEVICE:-/dev/ttyACM0}:/dev/ttyUSB0"
+    # The host's number for the group that owns the serial port; it differs between Linux systems.
+    group_add: ["${SERIAL_GID:-20}"]
+    volumes:
+      - ./bridge/config.toml:/app/config.toml:ro,z
+
+volumes:
+  mongo-data:
+  mosquitto-data:

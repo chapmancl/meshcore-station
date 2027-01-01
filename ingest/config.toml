@@ -1,0 +1,39 @@
+# What the bridge's MQTT messages are. Each route: a topic with {node} in it, and how to read the payload.
+#   readings  {"ts": ..., "readings": [{"channel": 2, "type": "temperature", "value": 21.5}]}
+# Passwords and keys come from .env, not from here.
+
+[mqtt]
+host = "mosquitto"
+port = 1883
+username = "ingest"
+client_id = "meshcore-ingest"
+
+[api]
+url = "http://meshcore-api:8081"
+
+[[routes]]
+topic = "meshcore/{node}/telemetry"
+format = "readings"
+type = "meshcore"           # stored with each reading
+# Channel 1 is the node itself; sensors start at channel 2, in the order the node finds them.
+# "channel.type" = "stored name". Unlisted readings are stored as type_channel.
+[routes.fields]
+"1.voltage" = "battery_v"
+"1.temperature" = "board_temperature_c"
+"2.temperature" = "temperature_c"
+"2.humidity" = "humidity_pct"
+"2.barometer" = "pressure_hpa"
+"2.altitude" = "altitude_m"
+
+[[routes]]
+topic = "meshcore/{node}/heard"
+format = "log"
+
+# For messages sent over the radio: whom it can reach, and what became of each message
+[[routes]]
+topic = "meshcore/{node}/radio"
+format = "radio_state"
+
+[[routes]]
+topic = "meshcore/{node}/result"
+format = "send_result"

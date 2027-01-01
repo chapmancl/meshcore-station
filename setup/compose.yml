@@ -1,0 +1,9 @@
+# docker compose -f setup/compose.yml run --rm setup
+name: meshcore-station-setup
+services:
+  setup:
+    image: eclipse-mosquitto:2      # it has the tool that makes the broker's password file
+    network_mode: none
+    entrypoint: ["sh", "/station/setup/setup.sh"]
+    volumes:
+      - ..:/station:z

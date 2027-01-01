@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MeshCore</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1><a id="title" href="./">MeshCore</a></h1>
+    <nav id="tabs" aria-label="Pages"></nav>
+    <nav id="windows" aria-label="Shown in the log"></nav>
+  </header>
+  <input id="search" type="search" aria-label="Search" autocomplete="off" spellcheck="false">
+  <p id="message" role="status">Loading…</p>
+  <section id="log" aria-label="Radio log" hidden></section>
+  <footer id="pager" hidden></footer>
+  <section id="messages" hidden>
+    <nav id="talks" aria-label="Conversations"></nav>
+    <div id="talk">
+      <div id="talk-head"></div>
+      <div id="thread" role="log" aria-label="Messages" tabindex="0"></div>
+      <form id="compose">
+        <textarea id="text" rows="2" aria-label="Message" placeholder="Message"></textarea>
+        <div><span id="room"></span><button id="send">Send</button></div>
+        <p id="send-error" role="alert"></p>
+      </form>
+    </div>
+  </section>
+  <section id="repeaters" class="tile" hidden>
+    <p id="rpt-off" hidden>Repeaters are switched off here: in the server's .env, RADIO_KEY is missing, or REPEATER_PASSWORD has fewer than 8 characters.</p>
+    <form id="rpt-unlock" class="fields" autocomplete="off">
+      <div id="rpt-locked" class="wide" hidden>
+        <p class="seen">Managing repeaters needs this page's repeater password. It is not the password of a repeater.</p>
+        <label>Password <input id="rpt-page-password" type="password" autocomplete="off"></label>
+        <button>Open</button>
+        <p id="rpt-lock-note" role="alert"></p>
+      </div>
+    </form>
+    <div id="rpt-open" hidden>
+      <div class="choice"><select id="rpt-choice" aria-label="Repeater"></select><button id="rpt-close" type="button">Lock this section</button></div>
+      <form id="rpt-login" class="fields" autocomplete="off" hidden>
+        <label>The repeater's password <input id="rpt-password" type="password" maxlength="15" autocomplete="off"></label>
+        <button>Log in</button>
+      </form>
+      <p id="rpt-note" role="status"></p>
+      <div id="rpt-in" hidden>
+        <p><span id="rpt-who"></span> <button id="rpt-out" type="button">Log out</button></p>
+        <div id="rpt-look" class="buttons"></div>
+        <div id="rpt-admin" hidden>
+          <div id="rpt-do" class="buttons"></div>
+          <h3>Settings</h3>
+          <button id="rpt-read" type="button">Read the settings</button>
+          <p class="seen">This takes up to a minute: each one is asked over the air.</p>
+          <form id="rpt-settings" class="fields" autocomplete="off" hidden><button>Save the changes</button></form>
+          <h3>Admin password</h3>
+          <form id="rpt-new-form" class="fields" autocomplete="off">
+            <label>New password, at most 15 characters <input id="rpt-new" type="password" maxlength="15" autocomplete="new-password"></label>
+            <button>Change the password</button>
+          </form>
+          <h3>Command</h3>
+          <form id="rpt-command-form" class="fields" autocomplete="off">
+            <label class="wide">As in the repeater's own command line, such as "ver" or "get flood.max" <input id="rpt-command" maxlength="140" spellcheck="false" autocapitalize="off"></label>
+            <button>Send</button>
+          </form>
+        </div>
+      </div>
+      <h3>Answers</h3>
+      <p class="seen">Kept for half an hour, and not stored.</p>
+      <div id="rpt-answers"></div>
+    </div>
+  </section>
+  <section id="radio" class="tile" hidden>
+    <h2 id="radio-name"></h2>
+    <p id="radio-key" class="seen"></p>
+    <h3>Announce this radio</h3>
+    <p class="seen">An advert tells others your radio's name and key, and its position if the radio shares it, so that they can write to you.</p>
+    <div class="choice"><button id="advert-hop" type="button">Advert, 1 hop</button><span class="seen">Only radios in direct range.</span></div>
+    <div class="choice"><button id="advert-flood" type="button">Advert, flood</button><span class="seen">The whole mesh: every repeater passes it on. Use it sparingly.</span></div>
+    <p id="advert-note" role="status"></p>
+    <h3>Channels</h3>
+    <ul id="channel-list"></ul>
+    <form id="channel-form" autocomplete="off">
+      <label>Name <input id="channel-name" maxlength="31" placeholder="#hiking" spellcheck="false"></label>
+      <label>Key <input id="channel-key" maxlength="40" placeholder="Not needed for names with #" spellcheck="false"></label>
+      <button id="channel-new" type="button">Make a new key</button>
+      <button id="channel-join">Join</button>
+    </form>
+    <p class="seen">Anyone can join a channel whose name starts with #. Any other needs its key: to start a private channel, make a key and copy it for the others before you join. The page can't show it again.</p>
+    <p id="channel-note" role="status"></p>
+    <h3 id="contacts">Add a contact</h3>
+    <p id="contact-old" class="seen" hidden>This radio's bridge has to be updated and restarted before contacts can be added here.</p>
+    <div id="contact-new">
+      <form id="heard-form" class="fields" autocomplete="off">
+        <label class="wide">Heard in the last 7 days, and not in your contacts <select id="heard-choice"></select></label>
+        <button>Add</button>
+      </form>
+      <form id="contact-form" class="fields" autocomplete="off">
+        <label class="wide">Or paste a contact link or public key <input id="contact-key" maxlength="1000" placeholder="meshcore://… or 64 characters" spellcheck="false" autocapitalize="off" required></label>
+        <label>Name <input id="contact-name" maxlength="31" placeholder="Not needed with a link" spellcheck="false"></label>
+        <label>Kind <select id="contact-kind"><option value="companion">Person</option><option value="room server">Room</option><option value="repeater">Repeater</option><option value="sensor">Sensor</option></select></label>
+        <button>Add</button>
+      </form>
+      <p class="seen">Nothing is transmitted. To get your messages, the other radio needs yours in its contacts too: send an advert, above.</p>
+    </div>
+    <p id="contact-note" role="status"></p>
+    <div id="settings" hidden>
+      <h3>Settings</h3>
+      <form id="own-form" class="fields" autocomplete="off">
+        <label>Name <input id="own-name" maxlength="31" spellcheck="false"></label>
+        <label>Transmit power, dBm <input id="own-power" type="number" min="1" step="1"></label>
+        <label>Latitude <input id="own-lat" type="number" min="-90" max="90" step="any"></label>
+        <label>Longitude <input id="own-lon" type="number" min="-180" max="180" step="any"></label>
+        <label class="tick"><input id="own-share" type="checkbox"> Share the position in adverts</label>
+        <fieldset id="own-add">
+          <legend>Add to contacts when their advert is heard</legend>
+          <label class="tick"><input type="checkbox" value="people"> People</label>
+          <label class="tick"><input type="checkbox" value="repeaters"> Repeaters</label>
+          <label class="tick"><input type="checkbox" value="rooms"> Rooms</label>
+          <label class="tick"><input type="checkbox" value="sensors"> Sensors</label>
+        </fieldset>
+        <button id="own-save">Save</button>
+      </form>
+      <h3>Frequency</h3>
+      <p class="seen">Radios hear each other only when all four values are the same. Use what others near you use, and only what is allowed where you live.</p>
+      <form id="params-form" class="fields" autocomplete="off">
+        <label class="wide">Region <select id="params-preset"></select></label>
+        <label>Frequency, MHz <input id="params-frequency" type="number" min="150" max="2500" step="any"></label>
+        <label>Bandwidth, kHz <select id="params-bandwidth"></select></label>
+        <label>Spreading factor <input id="params-sf" type="number" min="5" max="12" step="1"></label>
+        <label>Coding rate <input id="params-cr" type="number" min="5" max="8" step="1"></label>
+        <button id="params-save">Change the frequency</button>
+      </form>
+      <h3>State</h3>
+      <dl id="own-state" class="device"></dl>
+      <button id="own-restart" type="button">Restart the radio</button>
+      <p id="settings-note" role="status"></p>
+    </div>
+  </section>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

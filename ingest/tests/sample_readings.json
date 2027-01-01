@@ -1,0 +1,9 @@
+[
+  {"topic": "meshcore/backyard/telemetry",
+   "payload": {"ts": "2026-12-26T21:00:00+00:00", "node": "backyard", "pubkey": "a1b2c3d4e5f6",
+     "readings": [{"channel": 1, "type": "voltage", "value": 4.02},
+                  {"channel": 2, "type": "temperature", "value": 3.4},
+                  {"channel": 2, "type": "humidity", "value": 71.5},
+                  {"channel": 2, "type": "barometer", "value": 1016.3},
+                  {"channel": 1, "type": "temperature", "value": 9.1}]}}
+]

@@ -1,0 +1,35 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: cd api && npm ci && node --test
+      - run: cd web && node --test
+      - run: pip install -r requirements-dev.txt && python -m pytest
+
+  install:
+    # The steps of the README on an empty computer, with each supported database.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mongo: ["mongo:9.0", "mongo:4.4.18"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f setup/compose.yml run --rm setup
+      - run: sed -i 's/^MONGO_IMAGE=.*/MONGO_IMAGE=${{ matrix.mongo }}/' .env
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - run: sh setup/check.sh
+      - if: failure()
+        run: docker compose logs --tail 50

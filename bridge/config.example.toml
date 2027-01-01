@@ -1,0 +1,49 @@
+# The setup command copies this to config.toml. Passwords go in .env, not here.
+
+[mqtt]
+username = "bridge"
+tls = false
+# ca_cert = "/path/to/ca.pem"
+
+[bridge]
+connection = "serial"            # or "tcp" for a Wi-Fi companion
+# Windows: "COM5" or similar. Linux: often "/dev/ttyACM0". Mac: "/dev/cu.usbmodem..."
+# "python -m serial.tools.list_ports" lists them. In Docker, SERIAL_DEVICE in the main .env is used instead.
+serial_port = "/dev/ttyACM0"
+baudrate = 115200
+# tcp_host = "192.168.1.50"
+# tcp_port = 5000
+interval_seconds = 600           # how often the radio's state is reported; 60 is the least
+topic = "meshcore/{node}/telemetry"
+
+# Store every packet and message this radio hears, other people's included, for the Messages and Log pages.
+# The bridge takes messages off the radio, so a phone app connected to it later will not show them.
+log_topic = "meshcore/{node}/heard"
+# Let the Messages page send through this radio (needs log_topic too, to see answers).
+send = true
+
+# This radio. Its name must differ from every other radio's. Keep this block.
+[[bridge.nodes]]
+name = "companion"
+companion = true
+
+# Rooms with a password; the others are tried with an empty one.
+# [[bridge.rooms]]
+# key_prefix = ""
+# password_env = "ROOM_PASSWORD"
+
+# Share every packet this radio hears with a CoreScope or other MeshCore analyzer. Off until enabled = true.
+# The analyzer's owner tells you the server, region and login. Read "Be an observer" in docs/radios.md first:
+# it makes your radio's name and key, and what it hears, public. Repeat the block for more analyzers.
+[[observer]]
+enabled = false
+server = ""                      # the MQTT broker, such as "mqtt.example.org"; not the web page's address
+port = 8883
+transport = "tcp"                # or "websockets", usually with port 443
+# path = "/"                     # for websockets; some brokers want "/mqtt"
+tls = true
+region = "XXX"                   # three-letter airport code the analyzer uses for your area
+login = "password"               # "password", "token" (signed by your radio) or "none"
+username = ""
+password_env = "OBSERVER_PASSWORD"   # its name in .env
+# audience = ""                  # for "token", if it differs from server
