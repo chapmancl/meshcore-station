@@ -51,6 +51,18 @@ MeshCore nodes ~~radio~~ companion --USB--> bridge <--> Mosquitto <--> ingest <-
 
 5. Connect a radio: [Radios](docs/radios.md).
 
+### Use the published images
+
+Instead of building, step 3 can fetch the ready-made images of a [release](https://github.com/chapmancl/meshcore-station/releases)
+(Intel/AMD and 64-bit ARM). You still need the files from the repository.
+
+```
+docker compose -f docker-compose.yml -f compose.release.yml pull
+docker compose -f docker-compose.yml -f compose.release.yml up -d --no-build
+```
+
+Use both `-f` options in later `docker compose` commands too.
+
 ## Before you open it to other devices
 
 Everything listens on this computer only until you change `WEB_BIND`, `API_BIND` or `MQTT_BIND` in `.env`.
@@ -105,8 +117,8 @@ GitHub runs these, and a clean install on both supported database versions, on e
 
 ## License
 
-[MIT](LICENSE), for what is in this folder. MongoDB, Mosquitto, Node.js, Python and the npm and Python packages are not part of it: they are downloaded
-during the setup, each under its own license.
+[MIT](LICENSE), for what is in this folder. MongoDB, Mosquitto, Node.js, Python and the npm and Python packages are not part of it. They are downloaded
+during the setup, or contained in the published images, each under its own license.
 
 ## Clearing a saved path
 

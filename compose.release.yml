@@ -1,0 +1,10 @@
+# The published images instead of building them here. See "Use the published images" in README.md.
+services:
+  api:
+    image: ghcr.io/chapmancl/meshcore-station-api:${STATION_VERSION:-1.0}
+  web:
+    image: ghcr.io/chapmancl/meshcore-station-web:${STATION_VERSION:-1.0}
+  ingest:
+    image: ghcr.io/chapmancl/meshcore-station-ingest:${STATION_VERSION:-1.0}
+  bridge:
+    image: ghcr.io/chapmancl/meshcore-station-bridge:${STATION_VERSION:-1.0}
