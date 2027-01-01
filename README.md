@@ -115,6 +115,17 @@ pip install -r requirements-dev.txt && python -m pytest
 
 GitHub runs these, and a clean install on both supported database versions, on every change.
 
+## Built with
+
+| | License |
+| --- | --- |
+| [Eclipse Mosquitto](https://mosquitto.org), the MQTT broker | EPL 2.0 or EDL 1.0 |
+| [MongoDB](https://www.mongodb.com), the database | SSPL |
+| [MongoDB Node.js driver](https://github.com/mongodb/node-mongodb-native) | Apache 2.0 |
+| [meshcore_py](https://github.com/meshcore-dev/meshcore_py), talks to the radio | MIT |
+| [Eclipse Paho](https://github.com/eclipse-paho/paho.mqtt.python), the MQTT library | EPL 2.0 or EDL 1.0 |
+| [Node.js](https://nodejs.org) and [Python](https://www.python.org) | MIT, PSF |
+
 ## License
 
 [MIT](LICENSE), for what is in this folder. MongoDB, Mosquitto, Node.js, Python and the npm and Python packages are not part of it. They are downloaded
