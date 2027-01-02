@@ -5,7 +5,7 @@ At `http://localhost:8084`. The key is `RADIO_KEY` from `.env`, sent as `X-API-K
 
 | Request | Answer |
 | --- | --- |
-| `GET /api/v1/log` | the radio log, newest first: `?q=` words, `show=messages`, `adverts` or `other`, `page=`, `limit=` |
+| `GET /api/v1/log` | the radio log, newest first: `?q=` words, `show=messages`, `adverts` or `other`, `page=`, `limit=`; `entry=<id>` gives the page that holds that entry |
 | `POST /api/v1/log`, `/api/v1/rejected` | used by ingest |
 | `GET /healthz` | checks the database |
 

@@ -28,12 +28,19 @@ export function logQuery(params) {
   };
 }
 
-/** One page of the log. A page past the end gives the last one. */
+/** Of the entries the filter gives, those listed before this one: newer ones, and at the same time those sorted first. */
+const ahead = (filter, { _id, ts }) => ({ $and: [filter, { $or: [{ ts: { $gt: ts } }, { ts, _id: { $lt: _id } }] }] });
+
+/** One page of the log. A page past the end gives the last one. ?entry=<id> gives the page that holds that entry. */
 export async function readLog(collection, params) {
   const { filter, limit, page: asked } = logQuery(params);
   const total = await collection.countDocuments(filter, { maxTimeMS: MAX_TIME_MS });
   const pages = Math.max(1, Math.ceil(total / limit));
-  const page = Math.min(asked, pages);
+  const id = params.get("entry");
+  const entry = id ? await collection.findOne({ _id: id }, { projection: { ts: 1 }, maxTimeMS: MAX_TIME_MS }) : null;
+  const page = entry
+    ? Math.floor((await collection.countDocuments(ahead(filter, entry), { maxTimeMS: MAX_TIME_MS })) / limit) + 1
+    : Math.min(asked, pages);
   const found = await collection.find(filter, { maxTimeMS: MAX_TIME_MS })
     .sort({ ts: -1, _id: 1 }).skip((page - 1) * limit).limit(limit).toArray();
   return {

@@ -25,6 +25,10 @@ function frame(state) {
     ...Object.entries(TABS).map(([tab, { title: text }]) =>
       chip(text, link(state, { tab, show: "", q: "", page: 1, talk: null, ...(tab === "log" ? { radio: null } : { size: 0 }) }), tab === state.tab)));
   $("windows").replaceChildren(...(state.tab === "log" ? SHOW.map(([show, text]) => chip(text, link(state, { show, page: 1 }), state.show === show)) : []));
+  const home = state.tab === "messages" ? $("talk-find") : null;
+  if (home && $("search").parentNode !== home) home.append($("search"));
+  else if (!home && $("search").parentNode !== document.body) $("message").before($("search"));
+  document.body.classList.toggle("chat", state.tab === "messages");
   $("search").hidden = !search;
   $("search").placeholder = search ?? "";
   $("search").setAttribute("aria-label", search ?? "Search");
@@ -40,7 +44,9 @@ export async function load() {
     await TABS[state.tab].load(state);
   } catch (error) {
     // Leave what was shown last, and say that it is old.
-    $("message").textContent = `Could not update: ${error.message}. Trying again soon.`;
+    $("message").textContent = error.silent
+      ? "The MeshCore server is not answering. Trying again soon. What is shown may be old."
+      : `Could not update: ${error.message}. Trying again soon.`;
   }
 }
 

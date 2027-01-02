@@ -45,7 +45,7 @@ function drawChannels({ radio, channel_slots: slots = [] }) {
   if (now === drawn) return; // a button that is being pressed stays where it is
   drawn = now;
   $("channel-list").replaceChildren(...slots.map(({ slot, name }) => {
-    const leave = el("button", { type: "button", "aria-label": `Leave ${name}` }, "Leave");
+    const leave = el("button", { type: "button", class: "danger", "aria-label": `Leave ${name}` }, "Leave");
     leave.addEventListener("click", () => {
       const back = name.startsWith("#") || name === "Public" ? "" : " You need its key to join again.";
       if (confirm(`Leave ${name}?${back}`)) change({ action: "leave", name, slot });

@@ -50,6 +50,11 @@ describe("the log in MongoDB", { skip: !uri && "set MONGO_TEST_URI" }, () => {
     const [status, found] = await get("/api/v1/log?q=hill&show=messages");
     assert.deepEqual([status, found.total, found.entries[0].summary], [200, 1, entry.summary]);
     assert.equal((await get("/api/v1/log?q=valley"))[1].total, 0);
+    const older = { ...entry, ts: new Date(Date.now() - 60000).toISOString(), summary: "Public: earlier" };
+    assert.equal((await post("/api/v1/log", older))[0], 201);
+    const id = (await get("/api/v1/log?q=earlier"))[1].entries[0].id;
+    const [, page] = await get(`/api/v1/log?limit=1&entry=${id}`);
+    assert.deepEqual([page.page, page.entries[0].id], [2, id]);
   });
 
   test("refused and unusable messages are recorded, and readings do not belong here", async () => {

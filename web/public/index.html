@@ -18,13 +18,20 @@
   <section id="log" aria-label="Radio log" hidden></section>
   <footer id="pager" hidden></footer>
   <section id="messages" hidden>
-    <nav id="talks" aria-label="Conversations"></nav>
+    <div id="side">
+      <div id="side-head">
+        <div id="talk-find"></div>
+        <button id="side-toggle" type="button"></button>
+      </div>
+      <nav id="talks" aria-label="Conversations"></nav>
+    </div>
+    <p id="talk-none" hidden>Choose a conversation to read it.</p>
     <div id="talk">
       <div id="talk-head"></div>
       <div id="thread" role="log" aria-label="Messages" tabindex="0"></div>
       <form id="compose">
         <textarea id="text" rows="2" aria-label="Message" placeholder="Message"></textarea>
-        <div><span id="room"></span><button id="send">Send</button></div>
+        <div id="send-box"><button id="send">Send</button><span id="room"></span></div>
         <p id="send-error" role="alert"></p>
       </form>
     </div>

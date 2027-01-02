@@ -25,6 +25,22 @@ const markSeen = (radio, key, ts) => store("messages-seen", { ...seen(), [seenKe
 
 const time = (ms) => new Date(ms).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
+// The left column folds away to a narrow strip, and stays so until it is opened again.
+function fold(folded) {
+  $("messages").classList.toggle("folded", folded);
+  const button = $("side-toggle");
+  button.textContent = folded ? "»" : "«";
+  button.title = folded ? "Show contacts" : "Hide contacts";
+  button.setAttribute("aria-label", button.title);
+  button.setAttribute("aria-expanded", String(!folded));
+}
+fold(!!stored("messages-folded"));
+$("side-toggle").addEventListener("click", () => {
+  const folded = !$("messages").classList.contains("folded");
+  store("messages-folded", folded);
+  fold(folded);
+});
+
 function talkLink(state, talk, now, read) {
   const { last } = talk;
   const fresh = last && !last.mine && last.ts > (read[seenKey(state.radio, talk.key)] ?? read[talk.key] ?? 0) && talk.key !== state.talk;
@@ -46,9 +62,12 @@ function bubble(m) {
   const reply = readReply(m.text);
   const button = !m.mine && m.from && open.canSend ? el("button", { type: "button", "aria-label": `Reply to ${m.from}` }, "Reply") : null;
   button?.addEventListener("click", () => answer(m.from));
+  // Only what the radio heard is in the log; a message sent from here is not.
+  const details = m.mine ? null : el("a", { href: `?${new URLSearchParams({ tab: "log", entry: m.id })}`, title: "This message in the log" }, "Details");
   return el("article", { class: `${m.mine ? "mine" : "theirs"} ${m.status ?? ""}` },
-    !m.mine && m.from ? el("strong", {}, m.from) : null, reply ? el("span", { class: "reply" }, `↩ ${reply.to}`) : null, el("p", {}, reply ? reply.text : m.text),
-    el("small", {}, [time(m.ts), messageNote(m)].filter(Boolean).join(" · ")), button);
+    el("header", {}, el("strong", {}, m.mine ? "You" : m.from ?? ""), reply ? el("span", { class: "reply" }, `↩ ${reply.to}`) : null,
+      el("span", { class: "meta" }, button, details, el("small", {}, [messageNote(m), time(m.ts)].filter(Boolean).join(" · ")))),
+    el("p", {}, (reply ? reply.text : m.text).trim()));
 }
 
 function drawThread(toEnd) {
@@ -156,8 +175,9 @@ export async function loadMessages(asked) {
   $("talks").replaceChildren(...found.map((t) => talkLink(state, t, radio.now, read)));
   if (!state.q) $("talks").append(el("a", { href: `${link(state, { tab: "radio", talk: null })}#contacts` }, "+ Add a contact"));
   if (!found.length) $("talks").append(el("p", { class: "seen" }, "Nobody by that name."));
-  $("messages").className = page ? "open" : "";
+  $("messages").classList.toggle("open", !!page);
   $("talk").hidden = !page;
+  $("talk-none").hidden = !!page;
   if (!page) return;
 
   const first = open?.key !== state.talk;

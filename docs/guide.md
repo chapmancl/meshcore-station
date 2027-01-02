@@ -14,9 +14,9 @@ The pictures show made-up names and messages.
 
 ![A channel conversation](images/chat-channel.png)
 
-1. Choose a channel, person or room on the left.
+1. Choose a channel, person or room on the left. **«** folds that column away and **»** brings it back.
 2. Type, and press **Send**. The counter shows how much room is left.
-3. **Reply** under a message puts the sender's name in front of yours.
+3. **Reply** at the top of a message puts the sender's name in front of yours. **Details** shows that message in the log.
 
 A channel message ends at **Sent**, because nobody confirms it. A message to one person ends at **Delivered** when
 their radio confirms it; **Not confirmed** may still have arrived.
